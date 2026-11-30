@@ -1,0 +1,130 @@
+/* -------------------------------------------------------- toolbox ------ */
+.toolbox { padding: clamp(80px, 12vw, 140px) 0 40px; scroll-margin-top: 40px; }
+
+/* the sky panel: soft grey with a violet glow (light), deep night (dark) */
+.sky {
+  --sky-bg: var(--bg-2);
+  --dust: color-mix(in srgb, var(--faint) 45%, transparent);
+  position: relative;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 18% 22%, var(--dust) 0.7px, transparent 1.3px) 0 0 / 170px 140px,
+    radial-gradient(circle at 63% 71%, var(--dust) 0.6px, transparent 1.2px) 40px 20px / 230px 190px,
+    radial-gradient(circle at 82% 34%, var(--dust) 0.8px, transparent 1.4px) 90px 60px / 290px 210px,
+    radial-gradient(900px 360px at 50% -12%, color-mix(in srgb, var(--glow) 70%, transparent), transparent 70%),
+    radial-gradient(520px 300px at 95% 105%, color-mix(in srgb, var(--glow) 35%, transparent), transparent 70%),
+    var(--sky-bg);
+  padding: clamp(16px, 3vw, 34px);
+  overflow: hidden;
+}
+:root[data-theme="dark"] .sky {
+  --sky-bg: color-mix(in srgb, var(--accent-3) 9%, var(--bg));
+  --dust: color-mix(in srgb, var(--text) 35%, transparent);
+  border-color: var(--line-strong);
+}
+
+/* constellation lines */
+.sky__lines { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; overflow: visible; }
+.sky__lines line {
+  stroke: var(--line-strong); stroke-width: 1; stroke-linecap: round;
+  transition: stroke 0.25s, stroke-width 0.25s, opacity 0.25s;
+}
+:root[data-theme="dark"] .sky__lines line { stroke: color-mix(in srgb, var(--text) 18%, transparent); }
+.sky.is-focus .sky__lines line { opacity: 0.1; }
+.sky.is-focus .sky__lines line.is-hot { opacity: 1; stroke: var(--accent); stroke-width: 1.6; }
+
+/* planets (projects) */
+.sky__projects {
+  position: relative;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-bottom: clamp(44px, 7vw, 84px);
+}
+.planet {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 10px 8px; border-radius: 18px;
+  border: 1px solid var(--line-strong); background: var(--surface);
+  transition: border-color 0.25s, box-shadow 0.25s, opacity 0.25s;
+}
+.planet__btn {
+  width: 100%; border: 0; background: transparent; padding: 4px 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  border-radius: 12px; text-align: center;
+}
+.planet__orb {
+  width: 16px; height: 16px; border-radius: 50%; margin-bottom: 4px;
+  background: radial-gradient(circle at 35% 30%, var(--accent-2), var(--accent) 70%);
+  box-shadow: 0 0 0 5px var(--accent-soft);
+  transition: box-shadow 0.25s;
+}
+.planet__name {
+  font-family: var(--font-display); font-weight: 500; font-size: 1.02rem;
+  letter-spacing: -0.02em; line-height: 1.2;
+}
+.planet__count { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); }
+.planet__go {
+  display: inline-flex; align-items: center; min-height: 28px; padding: 0 8px;
+  font-size: 0.76rem; color: var(--faint); text-decoration: none; border-radius: 999px;
+  transition: color 0.2s;
+}
+.planet__go:hover, .planet__go:focus-visible { color: var(--accent); }
+.planet.is-hot {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 14px 40px -14px var(--glow);
+}
+.planet.is-hot .planet__orb { box-shadow: 0 0 0 5px var(--accent-soft), 0 0 18px 4px var(--glow); }
+.sky.is-focus .planet:not(.is-hot) { opacity: 0.4; }
+
+/* stars (tools): positioned by js/toolbox.js */
+.sky__stars { position: relative; min-height: 200px; }
+.star {
+  --sz: 5px;
+  position: absolute; left: 0; top: 0;
+  display: flex; align-items: flex-start; gap: 7px;
+  padding: 4px 6px 4px 4px; border: 0; border-radius: 8px; background: transparent;
+  font-size: 0.84rem; line-height: 1.25; text-align: left; color: var(--muted);
+  transition: color 0.2s, opacity 0.25s;
+}
+.star--2 { --sz: 8px; font-size: 0.92rem; font-weight: 500; color: var(--text); }
+.star--3 { --sz: 11px; font-size: 1rem; font-weight: 600; color: var(--text); }
+.star__dot {
+  flex-shrink: 0; width: var(--sz); height: var(--sz); border-radius: 50%;
+  margin-top: calc((1.25em - var(--sz)) / 2);
+  background: var(--ink);
+  box-shadow: 0 0 8px 1px var(--glow);
+  animation: star-twinkle var(--tw, 3.5s) ease-in-out var(--td, 0s) infinite;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.star--3 .star__dot { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 12px 2px var(--glow); }
+.star__label {
+  display: block;
+  text-shadow: 0 0 2px var(--sky-bg), 0 0 5px var(--sky-bg), 0 0 9px var(--sky-bg);
+}
+@keyframes star-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.42; } }
+.sky.is-paused .star__dot { animation-play-state: paused; }
+
+.star:hover { color: var(--text); }
+.star.is-hot { color: var(--text); }
+.star.is-hot .star__dot {
+  background: var(--accent); opacity: 1; animation: none;
+  box-shadow: 0 0 0 4px var(--accent-soft), 0 0 16px 3px var(--glow);
+}
+.sky.is-focus .star:not(.is-hot) { opacity: 0.28; }
+
+/* live caption under the map */
+.sky__caption {
+  position: relative; margin-top: 6px; min-height: 2.9em;
+  font-size: 0.88rem; line-height: 1.45; color: var(--muted);
+}
+.sky__caption b { color: var(--text); font-weight: 600; }
+
+@media (max-width: 600px) {
+  .sky__projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 40px; }
+  .planet { padding: 10px 6px 4px; }
+  .planet__name { font-size: 0.95rem; }
+  .star { font-size: 0.78rem; gap: 6px; }
+  .star--2 { font-size: 0.84rem; }
+  .star--3 { font-size: 0.9rem; }
+  .sky__caption { font-size: 0.82rem; min-height: 4.5em; }
+}
